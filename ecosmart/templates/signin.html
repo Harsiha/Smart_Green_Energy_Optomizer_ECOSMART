@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Sign In - EcoSmart</title>
+    {%load static%}
+</head>
+<body class="bg-[#E6F9F3] flex items-center justify-center min-h-screen font-sans">
+
+    <div class="bg-white p-10 rounded-[3rem] shadow-2xl w-full max-w-md border border-white mx-4">
+        <div class="flex flex-col items-center mb-8">
+            <div class="w-16 h-16 bg-[#10B981] rounded-2xl flex items-center justify-center text-white text-3xl shadow-lg mb-4">
+                <img src={% static "images/EcoSmart1.jpg"%} class="w-32 h-32 object-contain" alt="EcoSmart Logo">
+            </div>
+            <h1 class="text-4xl font-black text-gray-900 tracking-tight">Sign In</h1>
+            <p class="text-gray-400 font-medium mt-1">Welcome back to EcoSmart</p>
+        </div>
+
+        <form method="POST" action="{% url 'signin' %}" class="space-y-4">
+            {% csrf_token %}
+            <div class="flex flex-col gap-1">
+                <label class="text-[10px] font-black text-emerald-800 uppercase ml-2">Email Address</label>
+                <input type="email" name="username" placeholder="email@example.com" class="p-5 bg-[#E6F9F3] rounded-2xl font-bold border-2 border-transparent focus:border-[#10B981] outline-none transition-all" required>
+            </div>
+
+            <div class="flex flex-col gap-1">
+                <div class="flex justify-between items-center px-2">
+                    <label class="text-[10px] font-black text-emerald-800 uppercase">Password</label>
+                    <a href="#" class="text-[10px] font-black text-emerald-500 hover:underline">Forgot?</a>
+                </div>
+                <input type="password" name="password" placeholder="••••••••" class="p-5 bg-[#E6F9F3] rounded-2xl font-bold border-2 border-transparent focus:border-[#10B981] outline-none transition-all" required>
+            </div>
+
+            <button type="submit" class="w-full bg-[#10B981] text-white py-6 rounded-2xl font-black shadow-xl shadow-emerald-500/20 hover:scale-[1.02] active:scale-95 transition-all mt-4">
+                CONTINUE
+            </button>
+        </form>
+
+        <div class="mt-8 text-center">
+            <p class="text-sm font-bold text-gray-400">
+                New? <a href="{% url 'signup' %}" class="text-[#10B981] font-black hover:underline">Create Account</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+document.getElementById('signin-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    window.location.href = "dashboard.html";
+    {% if error %}
+<p class="text-red-500 text-sm">{{ error }}</p>
+{% endif %}
+
+});
+</script>
+</body>
+</html>

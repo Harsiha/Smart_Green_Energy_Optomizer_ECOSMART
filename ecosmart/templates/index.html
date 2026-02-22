@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>EcoSmart - Home</title>
+    {% load static %}
+    <style>
+        /* Splash Screen Animation */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            background: #064E3B; /* Deep Emerald */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            animation: fadeOut 1s ease-in-out 2s forwards;
+        }
+
+        #splash-logo {
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; visibility: visible; }
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        /* Hero Content Fade In */
+        .hero-reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp 0.8s ease-out 2.5s forwards;
+        }
+
+        @keyframes slideUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-[#E6F9F3] font-sans">
+
+    <div id="splash-screen">
+        <div id="splash-logo" class="text-white text-6xl">
+            <img src={%static "images/EcoSmart1.jpg" %} id="splash-logo" class="w-32 h-32 object-contain" alt="EcoSmart Logo">    
+        </div>
+    </div>
+
+    <nav class="w-full bg-[#064E3B] p-6 grid grid-cols-3 items-center shadow-2xl sticky top-0 z-50">
+    <div class="flex items-center gap-4">
+        <div class="w-10 h-10 bg-[#10B981] rounded-xl flex items-center justify-center text-white">
+             <img src={%static "images/EcoSmart1.jpg"%} class="w-32 h-32 object-contain" alt="EcoSmart Logo"> 
+        </div>
+        <span class="text-white text-2xl font-black tracking-tighter">EcoSmart</span>
+    </div>
+
+    <div class="flex justify-center items-center gap-12">
+        <a href="/index/" class="text-white font-black text-xs uppercase tracking-widest transition-colors border-b-2 border-[#10B981] pb-1"> 
+            Home 
+        </a>
+        <a href="/services/" class="text-emerald-100/70 hover:text-white font-bold text-xs uppercase tracking-widest transition-colors"> 
+            Services 
+        </a>
+    </div>
+
+    <div class="hidden lg:block"></div>
+</nav>
+
+    <main class="relative min-h-[80vh] flex items-center justify-center overflow-hidden bg-[#064E3B]">
+        <div class="absolute inset-0 opacity-10">
+            <i class="fa-solid fa-leaf text-[40rem] absolute -bottom-20 -left-20 text-white rotate-12"></i>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 text-center relative z-10 hero-reveal">
+            <h1 class="text-6xl md:text-8xl font-black text-white mb-6 tracking-tighter">
+                One-stop Energy Hub: <br>
+                <span class="text-[#10B981]"> EcoSmart </span>
+            </h1>
+            <p class="text-emerald-100/60 text-lg md:text-xl font-medium max-w-3xl mx-auto mb-10 leading-relaxed">
+                Your AI-powered ultimate energy management assistant for homeowners. Optimize your usage, track solar offsets, and stay compliant with government policies.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="{%url 'signup' %}" class="bg-[#10B981] text-white px-10 py-5 rounded-full font-black text-xs uppercase tracking-widest hover:scale-105 transition-transform shadow-xl">
+                    Sign Up <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+                <a href="/signin/" class="bg-white/10 text-white border border-white/20 px-10 py-5 rounded-full font-black text-xs uppercase tracking-widest hover:bg-white/20 transition-all">
+                    Sign In
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <section class="max-w-7xl mx-auto px-6 -mt-20 relative z-20 pb-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white p-10 rounded-[3rem] shadow-2xl border border-white group hover:border-emerald-200 transition-all">
+                <div class="w-14 h-14 bg-emerald-50 text-[#10B981] rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-chart-line text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-black text-gray-900 mb-2">Live Analytics</h3>
+                <p class="text-sm font-bold text-gray-400 uppercase tracking-tighter">Real-time monitoring of your daily grid load.</p>
+            </div>
+
+            <div class="bg-white p-10 rounded-[3.5rem] shadow-2xl border border-white group hover:border-emerald-200 transition-all">
+                <div class="w-14 h-14 bg-amber-50 text-amber-500 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-file-invoice-dollar text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-black text-gray-900 mb-2">Bill Estimator</h3>
+                <p class="text-sm font-bold text-gray-400 uppercase tracking-tighter">Calculates estimated bills including 100-unit subsidies.</p>
+            </div>
+
+            <div class="bg-white p-10 rounded-[3rem] shadow-2xl border border-white group hover:border-emerald-200 transition-all">
+                <div class="w-14 h-14 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-shield-halved text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-black text-gray-900 mb-2">Policy Tracking</h3>
+                <p class="text-sm font-bold text-gray-400 uppercase tracking-tighter">Stay updated with current TNERC and solar energy laws.</p>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>

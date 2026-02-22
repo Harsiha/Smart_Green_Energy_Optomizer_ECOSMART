@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>EcoSmart Dashboard</title>
+    {% load static %}
+</head>
+<body class="bg-[#E6F9F3] min-h-screen font-sans" onload="initDashboard()">
+    <nav class="w-full bg-[#064E3B] p-6 flex justify-between items-center shadow-2xl sticky top-0 z-50">
+        <div class="flex items-center gap-4">
+            <img src={%static "images/EcoSmart1.jpg"%} alt="EcoSmart Logo" class="w-10 h-10 object-contain">
+            <span class="text-white text-2xl font-black tracking-tighter">EcoSmart</span>
+        </div>
+        <div class="hidden lg:flex items-center gap-8">
+            <a href="/index/" class="text-emerald-100/70 hover:text-white font-bold text-xs uppercase tracking-widest transition-colors">Home</a>
+            <a href="/services/" class="text-emerald-100/70 hover:text-white font-bold text-xs uppercase tracking-widest transition-colors">Services</a>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="/input/" class="bg-[#10B981] hover:bg-emerald-400 text-white px-6 py-2.5 rounded-full font-black text-[10px] uppercase tracking-widest transition-all shadow-lg flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> Add Data
+            </a>
+            <a href="/policies/" class="bg-[#10B981] hover:bg-emerald-400 text-white px-6 py-2.5 rounded-full font-black text-[10px] uppercase tracking-widest transition-all shadow-lg">Govt Policies</a>
+            <a href="/recommendations/" class="bg-[#10B981] hover:bg-emerald-400 text-white px-6 py-2.5 rounded-full font-black text-[10px] uppercase tracking-widest transition-all shadow-lg flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> AI Recommendations
+            </a>
+            <div class="ml-2 w-10 h-10 bg-emerald-800 rounded-full flex items-center justify-center text-emerald-400 border border-emerald-700">
+                <i class="fa-solid fa-user"></i>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 py-12">
+        <div class="mb-10">
+            <h1 class="text-4xl font-black text-gray-900 tracking-tight">Welcome!</h1>
+            <p class="text-gray-500 italic">Grid Analytics & Consumption Trends</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+            <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-white">
+                <h3 class="text-gray-400 font-black text-[10px] uppercase tracking-widest mb-4">Total Consumption</h3>
+                <p class="text-6xl font-black text-gray-900"><span id="total-units-display">0</span> <span class="text-2xl text-gray-300 ml-1">Units</span></p>
+            </div>
+            <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border-2 border-emerald-500">
+                <h3 class="text-gray-400 font-black text-[10px] uppercase tracking-widest mb-4">Estimated Bill</h3>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-4xl font-black text-gray-400">₹</span>
+                    <p id="total-bill" class="text-6xl font-black text-gray-900">0</p>
+                </div>
+                <p class="text-[10px] font-bold text-emerald-600 mt-2">100 Units Subsidy Applied</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+            <div class="lg:col-span-1 bg-white p-8 rounded-[3rem] shadow-sm border border-white">
+                <h2 class="text-xl font-black text-gray-900 mb-2 text-center">Daily Grid Load</h2>
+                <div class="relative h-64">
+                    <canvas id="gridDoughnut"></canvas>
+                </div>
+            </div>
+            <div class="lg:col-span-2 bg-white p-8 rounded-[3rem] shadow-sm border border-white">
+                <h2 class="text-xl font-black text-gray-900 mb-2">2-Month Usage Trend</h2>
+                <div class="relative h-64">
+                    <canvas id="usageChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+    function initDashboard() {
+    fetch('/api/usage-stats/')
+    .then(res => res.json())
+    .then(logs => {
+
+        if(!logs || logs.length === 0){
+            document.getElementById('total-units-display').innerText = "0";
+            document.getElementById('total-bill').innerText = "0";
+
+            document.getElementById('gridDoughnut').parentElement.innerHTML =
+            "<p class='text-center text-gray-400 mt-20'>No data available</p>";
+
+            document.getElementById('usageChart').parentElement.innerHTML =
+            "<p class='text-center text-gray-400 mt-20'>No usage history</p>";
+            return;
+        }
+
+        const totalUnits = calculateTotalUnits(logs);
+        updateBillDisplay(totalUnits);
+        renderDoughnut(logs);
+        renderLineChart(logs);
+    });
+}
+    }
+
+    function calculateTotalUnits(logs) {
+        const total = logs.reduce((sum, log) => sum + parseFloat(log.kwh || 0), 0);
+        document.getElementById('total-units-display').innerText = total.toFixed(1);
+        return total;
+    }
+
+    function updateBillDisplay(units) {
+        let bill = 0;
+        const chargeableUnits = Math.max(0, units - 100);
+        if (chargeableUnits > 0) {
+            if (chargeableUnits <= 100) bill = chargeableUnits * 2.25;
+            else if (chargeableUnits <= 300) bill = (100 * 2.25) + (chargeableUnits - 100) * 4.50;
+            else bill = (100 * 2.25) + (200 * 4.50) + (chargeableUnits - 300) * 6.00;
+        }
+        document.getElementById('total-bill').innerText = Math.round(bill).toLocaleString();
+    }
+
+    function renderDoughnut(logs) {
+        const canvas = document.getElementById('gridDoughnut');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const categories = {};
+        logs.forEach(log => {
+            categories[log.name] = (categories[log.name] || 0) + parseFloat(log.kwh);
+        });
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(categories),
+                datasets: [{
+                    data: Object.values(categories),
+                    backgroundColor: ['#10B981', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { usePointStyle: true, font: { weight: 'bold', size: 10 } } }
+                },
+                cutout: '70%'
+            }
+        });
+    }
+
+    function renderLineChart(logs) {
+        const canvas = document.getElementById('usageChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/api/usage-stats/')
+            .then(response => response.json())
+            .then(data => {
+            // 'data' now contains your kwh and labels from the database
+            console.log("Usage Data:", data);
+            // Use this data to initialize your Chart.js instance
+        });
+});
+
+        // --- STEP 1: GROUP DATA FIRST ---
+        const groupedData = logs.reduce((acc, log) => {
+            if (!acc[log.name]) acc[log.name] = [];
+            acc[log.name].push(parseFloat(log.kwh));
+            return acc;
+        }, {});
+
+        const colors = ['#10B981', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6'];
+
+        // --- STEP 2: CREATE DATASETS ---
+        const chartDatasets = Object.keys(groupedData).map((name, index) => ({
+            label: name, // This creates the separate legend
+            data: groupedData[name],
+            borderColor: colors[index % colors.length],
+            backgroundColor: colors[index % colors.length] + '22',
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 4
+        }));
+
+        // --- STEP 3: INITIALIZE CHART WITH DATA ---
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: logs.map((_,i)=>`Entry ${i+1}`),
+                datasets: chartDatasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: { usePointStyle: true, font: { weight: 'bold' } }
+                    },
+                    tooltip: { mode: 'index', intersect: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: 'Units (kWh)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+    </script>
+</body>
+</html>

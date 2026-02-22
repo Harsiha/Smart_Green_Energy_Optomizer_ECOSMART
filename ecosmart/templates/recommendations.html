@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>AI Recommendations - EcoSmart</title>
+</head>
+<body class="bg-[#E6F9F3] min-h-screen">
+    <nav class="w-full bg-white/80 p-6 border-b border-emerald-100">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-black">AI Recommendations</h1>
+            <a href="/dashboard/" class="text-gray-400 font-black hover:text-[#10B981]">BACK TO OVERVIEW</a>
+        </div>
+    </nav>
+    
+
+    <main class="max-w-5xl mx-auto px-4 py-12">
+        <main class="max-w-5xl mx-auto px-4 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        {% for log in recent_logs %}
+            {% if log.grid_percentage > 70 %}
+            <div class="bg-white p-8 rounded-3xl border border-emerald-50 hover:shadow-md transition-shadow">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-sun"></i>
+                    </div>
+                    <span class="bg-orange-50 text-orange-600 text-[9px] font-black px-3 py-1 rounded-full uppercase">Optimization</span>
+                </div>
+                <h3 class="text-lg font-black mb-2">Shift {{ log.appliance.name }}</h3>
+                <p class="text-gray-500 font-medium text-xs leading-relaxed">
+                    This appliance used <b>{{ log.grid_percentage }}%</b> grid power on {{ log.entry_date|date:"M d" }}. 
+                    Moving usage to daylight hours could save you significantly.
+                </p>
+            </div>
+
+            {% else %}
+            <div class="bg-white p-8 rounded-3xl border border-emerald-50 hover:shadow-md transition-shadow">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                    <span class="bg-emerald-50 text-emerald-600 text-[9px] font-black px-3 py-1 rounded-full uppercase">Eco-Score</span>
+                </div>
+                <h3 class="text-lg font-black mb-2">Efficient {{ log.appliance.name }}</h3>
+                <p class="text-gray-500 font-medium text-xs leading-relaxed">
+                    Great job! Your {{ log.appliance.name }} ran on <b>{{ 100|add:log.grid_percentage|add:"-100" }}%</b> solar energy. 
+                    You've prevented roughly {{ log.kwh|floatformat:1 }}kg of CO2.
+                </p>
+            </div>
+            {% endif %}
+
+        {% empty %}
+            <div class="col-span-full text-center py-10">
+                <p class="text-gray-400 font-bold">These are the recommendations made based on the input data!</p>
+            </div>
+        {% endfor %}
+
+    </div>
+</main>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white p-8 rounded-3xl border border-emerald-50">
+                <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center text-xl mb-4">
+                    <i class="fa-solid fa-sun"></i>
+                </div>
+                <h3 class="text-xl font-black mb-2">Shift Washing Machine</h3>
+                <p class="text-gray-500 font-medium text-sm">You usually run this at 7 PM. Moving it to 1 PM would increase Solar usage by 80% and save $4.50/mo.</p>
+            </div>
+            
+            <div class="bg-white p-8 rounded-3xl border border-emerald-50">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-xl mb-4">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+                <h3 class="text-xl font-black mb-2">Reduce Standby Power</h3>
+                <p class="text-gray-500 font-medium text-sm">Your Home Theater consumes 40W even when off. Use a smart plug to cut power completely at night.</p>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    
+    <div class="bg-white p-8 rounded-3xl border border-emerald-50 hover:shadow-md transition-shadow">
+        <div class="flex justify-between items-start mb-4">
+            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-xl">
+                <i class="fa-solid fa-cloud-sun"></i>
+            </div>
+            <span class="bg-blue-50 text-blue-600 text-[9px] font-black px-3 py-1 rounded-full uppercase">Weather Alert</span>
+        </div>
+        <h3 class="text-lg font-black mb-2">Cool Evening Predicted</h3>
+        <p class="text-gray-500 font-medium text-xs leading-relaxed">External temp will drop to 22°C at 9 PM. Turn off your AC and use the balcony for natural cooling to save <b>4.2 Units</b> tonight.</p>
+    </div>
+
+    <div class="bg-white p-8 rounded-3xl border border-emerald-50 hover:shadow-md transition-shadow">
+        <div class="flex justify-between items-start mb-4">
+            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center text-xl">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+            <span class="bg-red-50 text-red-600 text-[9px] font-black px-3 py-1 rounded-full uppercase">Maintenance</span>
+        </div>
+        <h3 class="text-lg font-black mb-2">AC Efficiency Drop</h3>
+        <p class="text-gray-500 font-medium text-xs leading-relaxed">Your Living Room AC is drawing 15% more power than last month for the same cooling. Cleaning the filter could save <b>₹180/mo</b>.</p>
+    </div>
+
+    <div class="bg-white p-8 rounded-3xl border border-emerald-50 hover:shadow-md transition-shadow">
+        <div class="flex justify-between items-start mb-4">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-xl">
+                <i class="fa-solid fa-seedling"></i>
+            </div>
+            <span class="bg-emerald-50 text-emerald-600 text-[9px] font-black px-3 py-1 rounded-full uppercase">Eco-Score</span>
+        </div>
+        <h3 class="text-lg font-black mb-2">Carbon Footprint</h3>
+        <p class="text-gray-500 font-medium text-xs leading-relaxed">By shifting 20% of your load to off-peak hours this week, you prevented <b>12kg of CO2</b> emissions. You're in the top 5% of your area!</p>
+    </div>
+
+</div>
+    </main>
+</body>
+<script>
+async function loadRecommendations() {
+    const response = await fetch('/api/recommendations/');
+    const data = await response.json();
+    // Logic to render cards based on real usage patterns
+}
+</script>
+</html>

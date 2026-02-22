@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services - Energy Management</title>
+    <style>
+        :root {
+            --primary-green: #10b981; /* Matches 'Save Entry' button */
+            --bg-mint: #e6f7f4;      /* Matches page background */
+            --card-bg: #ffffff;
+            --input-bg: #e6f7f4;      /* Matches appliance name field */
+            --text-dark: #0f172a;     /* Matches 'Today's Activity' */
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-mint);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            color: var(--text-dark);
+        }
+
+        /* Header Style */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #64748b;
+            margin-bottom: 40px;
+        }
+
+        /* Search Bar with Dashboard Styling */
+        .search-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 40px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 14px 25px;
+            border: none;
+            border-radius: 30px;
+            background-color: var(--card-bg);
+            font-size: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            outline: none;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-green);
+            font-weight: bold;
+        }
+
+        /* Main Services Container (Card style from "New Entry") */
+        .services-wrapper {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 40px; /* High rounding as seen in New Entry card */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Service Items styled like Dashboard Inputs */
+        .service-item {
+            background: var(--input-bg);
+            padding: 18px 25px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-dark);
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .service-item:hover {
+            border-color: var(--primary-green);
+            transform: scale(1.01);
+            background: #fff;
+        }
+
+        .service-text {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        /* Icon styling matches 'Save Entry' icon style */
+        .arrow-icon {
+            background: var(--primary-green);
+            color: white;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 1.2rem;
+        }
+
+        /* Back to Dashboard Link */
+        .back-link {
+            align-self: flex-start;
+            margin-bottom: 20px;
+            color: var(--primary-green);
+            text-decoration: none;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="#" class="back-link">
+        <span>‹</span> BACK TO DASHBOARD
+    </a>
+
+    <h1>Our Services</h1>
+    <div class="subtitle">How can we help with your energy management?</div>
+
+    <div class="search-container">
+        <input type="text" placeholder="Enter keyword">
+        <span class="search-icon">🔍</span>
+    </div>
+
+    <div class="services-wrapper">
+        <a href="#" class="service-item">
+            <span class="service-text">Appliance Efficiency Analytics</span>
+            <div class="arrow-icon">›</div>
+        </a>
+
+        <a href="#" class="service-item">
+            <span class="service-text">Grid Usage Optimization</span>
+            <div class="arrow-icon">›</div>
+        </a>
+
+        <a href="#" class="service-item">
+            <span class="service-text">Solar & Battery Integration</span>
+            <div class="arrow-icon">›</div>
+        </a>
+
+        <a href="#" class="service-item">
+            <span class="service-text">Real-time Load Monitoring</span>
+            <div class="arrow-icon">›</div>
+        </a>
+
+        <a href="#" class="service-item">
+            <span class="service-text">Custom Energy Reporting</span>
+            <div class="arrow-icon">›</div>
+        </a>
+    </div>
+
+</body>
+</html>

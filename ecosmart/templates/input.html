@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Input Management - EcoSmart</title>
+    <style>
+        .hidden-input { display: none; }
+        .log-card .delete-btn { opacity: 0; transform: translateX(10px); transition: all 0.3s ease; }
+        .log-card:hover .delete-btn { opacity: 1; transform: translateX(0); }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #10B981;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+
+        .log-card .delete-btn {
+    opacity: 0;
+    transform: translateX(10px);
+    transition: all 0.3s ease;
+}
+
+.log-card:hover .delete-btn {
+    opacity: 1;
+    transform: translateX(0);
+}
+        }
+    </style>
+</head>
+<body class="bg-[#E6F9F3] min-h-screen font-sans" onload="initInputPage()">
+    {% if messages %}
+  {% for message in messages %}
+    <div class="bg-green-100 text-green-800 p-3 rounded-xl mb-4 text-center font-bold">
+        {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}
+    <nav class="w-full bg-white/80 backdrop-blur-md p-6 border-b border-emerald-100 mb-10 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="/dashboard/" class="font-black text-[#10B981] flex items-center gap-2 hover:-translate-x-1 transition-transform">
+                <i class="fa-solid fa-chevron-left"></i> BACK TO DASHBOARD
+            </a>
+            <div class="text-gray-400 font-black text-xs uppercase tracking-widest">Entry Management</div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-12 pb-20">
+
+    <!-- LEFT FORM -->
+    <div class="lg:col-span-1">
+        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm sticky top-28 border border-white">
+            <h2 class="text-2xl font-black text-gray-900 mb-2">New Entry</h2>
+
+            <!-- MODE SWITCH -->
+            <div class="flex bg-[#E6F9F3] p-1 rounded-xl mb-6 mt-4">
+                <button onclick="toggleMode('precise')" id="mode-precise"
+                    class="flex-1 py-2 text-[10px] font-black rounded-lg bg-white text-[#10B981] shadow-sm">
+                    PRECISE
+                </button>
+                <button onclick="toggleMode('range')" id="mode-range"
+                    class="flex-1 py-2 text-[10px] font-black rounded-lg text-gray-400">
+                    RANGE
+                </button>
+            </div>
+
+            <!-- FORM -->
+            <form method="POST" action="{% url 'save_usage' %}" class="space-y-4">
+                {% csrf_token %}
+
+                <input type="text" name="appliance_name" placeholder="Appliance Name"
+                    class="w-full p-4 bg-[#E6F9F3] rounded-2xl font-bold outline-none">
+
+                <div id="view-precise" class="flex flex-col gap-4">
+                    <input type="number" step="any" name="kwh" placeholder="Exact Power used (kW)"
+                        class="w-full p-4 bg-[#E6F9F3] rounded-2xl font-bold outline-none">
+                </div>
+                <!-- RANGE MODE -->
+                <div id="view-range" class="hidden-input space-y-4">
+                <label class="text-[10px] font-black text-emerald-800 ml-2 uppercase">
+                Select Category
+                </label>
+                <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="setCategory(0,100,'FREE')" class="cat-btn p-2 text-xs font-black bg-[#E6F9F3] rounded-lg text-gray-500">FREE</button>
+                <button type="button" onclick="setCategory(101,200,'LOW')" class="cat-btn p-2 text-xs font-black bg-[#E6F9F3] rounded-lg text-gray-500">LOW</button>
+                <button type="button" onclick="setCategory(201,300,'MED')" class="cat-btn p-2 text-xs font-black bg-[#E6F9F3] rounded-lg text-gray-500">MED</button>
+                <button type="button" onclick="setCategory(301,400,'HIGH')" class="cat-btn p-2 text-xs font-black bg-[#E6F9F3] rounded-lg text-gray-500">HIGH</button>
+                <button type="button" onclick="setCategory(401,500,'V.HIGH')" class="cat-btn p-2 text-xs font-black bg-[#E6F9F3] rounded-lg text-gray-500">V.HIGH</button>
+                </div>
+                <div id="interval-selector" class="hidden-input p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
+                <div class="flex justify-between mb-2">
+                <span id="cat-label" class="text-xs font-black text-emerald-600 uppercase">FREE</span>
+                <span class="text-sm font-black text-emerald-800">
+                <span id="range-val-display">0</span> kWh
+                </span>
+                </div>
+                <input type="range" id="app-kwh-range" step="1"
+                class="w-full h-1.5 bg-emerald-200 rounded-lg"
+                oninput="updateRangeDisplay(this.value)">
+                <input type="hidden" name="kwh" id="kwh-hidden">
+                </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="number" name="hours" placeholder="Hours"
+                        class="p-4 bg-[#E6F9F3] rounded-2xl font-bold outline-none">
+
+                    <input type="number" name="grid_percentage" placeholder="Grid %"
+                        class="p-4 bg-[#E6F9F3] rounded-2xl font-bold outline-none">
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-[#10B981] text-white py-4 rounded-2xl font-black shadow-lg hover:bg-emerald-600 transition">
+                    SAVE ENTRY <i class="fa-solid fa-cloud-arrow-up ml-2"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- RIGHT LOG PANEL -->
+    <div class="lg:col-span-2">
+
+        <!-- HEADER -->
+        <div class="flex justify-between items-end mb-6">
+            <div>
+                <h2 class="text-3xl font-black text-gray-900 tracking-tight">
+                    Today's Activity
+                </h2>
+                <p class="text-gray-500 font-medium">
+                    Entries are editable for 24 hours.
+                </p>
+            </div>
+
+            <div class="bg-white px-4 py-2 rounded-full border border-emerald-100 shadow-sm">
+                <span id="log-count" class="text-emerald-600 font-black">0</span>
+                <span class="text-[10px] font-black text-gray-400 uppercase">Visible</span>
+            </div>
+        </div>
+
+        <!-- LOG LIST -->
+        <div id="logs-container" class="space-y-5"></div>
+
+    </div>
+</div>
+    </div>
+
+    <script>
+        let currentMode = 'precise';
+
+        function toggleMode(mode) {
+            currentMode = mode;
+            const btnP = document.getElementById('mode-precise');
+            const btnR = document.getElementById('mode-range');
+            const viewP = document.getElementById('view-precise');
+            const viewR = document.getElementById('view-range');
+
+            if(mode === 'precise') {
+                viewP.classList.remove('hidden-input');
+                viewR.classList.add('hidden-input');
+                btnP.className = "flex-1 py-2 text-[10px] font-black rounded-lg transition-all bg-white text-[#10B981] shadow-sm";
+                btnR.className = "flex-1 py-2 text-[10px] font-black rounded-lg transition-all text-gray-400";
+            } else {
+                viewP.classList.add('hidden-input');
+                viewR.classList.remove('hidden-input');
+                btnR.className = "flex-1 py-2 text-[10px] font-black rounded-lg transition-all bg-white text-[#10B981] shadow-sm";
+                btnP.className = "flex-1 py-2 text-[10px] font-black rounded-lg transition-all text-gray-400";
+            }
+        }
+
+        function setCategory(min, max, label) {
+            const selector = document.getElementById('interval-selector');
+            const slider = document.getElementById('app-kwh-range');
+            selector.classList.remove('hidden-input');
+            document.getElementById('cat-label').innerText = label;
+            slider.min = min;
+            slider.max = max;
+            slider.value = min;
+            updateRangeDisplay(min);
+
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('bg-[#10B981]', 'text-white');
+                if(btn.innerText === label) btn.classList.add('bg-[#10B981]', 'text-white');
+            });
+        }
+
+        function updateRangeDisplay(val) {
+            document.getElementById('range-val-display').innerText = val;
+        }
+
+        function initInputPage() {
+            loadTodaysLogs();
+        }
+
+        function loadTodaysLogs() {
+            fetch("/get-logs/")
+            .then(res => res.json())
+            .then(logs => {
+                const container = document.getElementById('logs-container');
+                document.getElementById('log-count').innerText = logs.length;
+
+                if(logs.length === 0){
+                    container.innerHTML = `
+                    <div class="text-center py-20 bg-white/50 rounded-[3rem] border-2 border-dashed border-emerald-200">
+                    <i class="fa-solid fa-clock-rotate-left text-4xl text-emerald-200 mb-4"></i>
+                    <p class="text-emerald-800/40 font-black uppercase text-xs tracking-widest">
+                    No active logs
+                    </p>
+                    </div>`;
+                    return;
+                }
+
+                container.innerHTML = logs.map(log => `
+<div class="log-card bg-white p-6 rounded-3xl shadow-sm border border-white flex justify-between items-center group hover:border-emerald-200 transition-all">
+
+    <div class="flex items-center gap-6">
+
+        <div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-[#10B981] shadow-inner">
+            <i class="fa-solid fa-bolt-lightning"></i>
+        </div>
+
+        <div>
+            <h4 class="font-black text-gray-900 text-lg">${log.name}</h4>
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                ${log.kwh} Units • ${log.hours}h • ${log.grid}% Grid
+            </p>
+        </div>
+
+    </div>
+
+    <button onclick="deleteLog(${log.id})"
+        class="delete-btn w-10 h-10 bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all">
+        <i class="fa-solid fa-trash-can"></i>
+    </button>
+
+</div>
+`).join("");
+            });
+        }
+
+        function deleteLog(id) {
+    if(!confirm("Permanently remove this entry?")) return;
+
+    fetch("/delete-usage/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: "id=" + id
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === "success") {
+            loadTodaysLogs(); // reload list
+        } else {
+            alert("Delete failed");
+        }
+    });
+}
+async function submitUsage() {
+    const data = {
+        appliance_id: document.getElementById('appliance_select').value,
+        kwh: document.getElementById('kwh_input').value,
+        hours: document.getElementById('hours_input').value,
+        grid_percentage: document.getElementById('grid_input').value
+    };
+
+    const response = await fetch('/api/save-usage/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}' // Connects JS to Django Security
+        },
+        body: JSON.stringify(data)
+    });
+
+    if (response.ok) {
+        alert("Usage logged successfully!");
+    }
+}
+    </script>
+</body>
+</html>
